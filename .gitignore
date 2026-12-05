@@ -9,6 +9,7 @@
 /captures
 .externalNativeBuild
 .cxx
+.kotlin
 
 # --- Credenciales y configuración local (NO subir) ---
 local.properties
