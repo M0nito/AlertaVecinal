@@ -1,0 +1,15 @@
+# --- Archivos de IDE ---
+*.iml
+/.idea
+.DS_Store
+
+# --- Archivos generados por Gradle ---
+.gradle
+/build
+/captures
+.externalNativeBuild
+.cxx
+
+# --- Credenciales y configuración local (NO subir) ---
+local.properties
+app/google-services.json
