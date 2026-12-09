@@ -1,0 +1,46 @@
+package com.itvo.alertavecinal.presentation.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.itvo.alertavecinal.presentation.auth.AuthScreen
+import com.itvo.alertavecinal.presentation.components.PlaceholderScreen
+
+/**
+ * Grafo de navegación. Si la sesión cambia (inicio o cierre),
+ * se redirige automáticamente al mapa o al login.
+ */
+@Composable
+fun AppNavHost(
+    isLoggedIn: Boolean,
+    navController: NavHostController = rememberNavController()
+) {
+    val startDestination: Any = remember { if (isLoggedIn) MapRoute else AuthRoute }
+
+    LaunchedEffect(isLoggedIn) {
+        val onAuthScreen = navController.currentDestination?.hasRoute<AuthRoute>() == true
+        if (isLoggedIn && onAuthScreen) navController.navigateClearingBackStack(MapRoute)
+        if (!isLoggedIn && !onAuthScreen) navController.navigateClearingBackStack(AuthRoute)
+    }
+
+    NavHost(navController = navController, startDestination = startDestination) {
+        composable<AuthRoute> {
+            AuthScreen()
+        }
+        composable<MapRoute> {
+            PlaceholderScreen("Mapa")
+        }
+    }
+}
+
+private fun NavHostController.navigateClearingBackStack(route: Any) {
+    navigate(route) {
+        popUpTo(graph.id) { inclusive = true }
+        launchSingleTop = true
+    }
+}
