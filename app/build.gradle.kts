@@ -117,6 +117,11 @@ dependencies {
     implementation(libs.firebase.storage)
     implementation(libs.geofire.android.common)
 
+    // --- Supabase Storage (fotos de evidencia) ---
+    implementation(platform(libs.supabase.bom))
+    implementation(libs.supabase.storage)
+    implementation(libs.ktor.client.android)
+
     // --- Mapas y ubicación ---
     implementation(libs.maps.compose)
     implementation(libs.play.services.location)
