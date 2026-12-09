@@ -45,6 +45,7 @@ class FirestoreIncidentDataSource @Inject constructor(
         val bounds = GeoFireUtils.getGeoHashQueryBounds(
             GeoFireLocation(center.latitude, center.longitude),
             radiusKm * 1000.0
+
         )
 
         // Resultado más reciente de cada cuadro y si ya respondió
@@ -62,6 +63,9 @@ class FirestoreIncidentDataSource @Inject constructor(
                         return@addSnapshotListener
                     }
                     if (snapshot == null) return@addSnapshotListener
+
+                    // Sin conexión no usamos la caché interna de Firestore: el mapa se alimenta de Room
+                    if (snapshot.metadata.isFromCache) return@addSnapshotListener
 
                     synchronized(resultsPerBound) {
                         resultsPerBound[index] = snapshot.documents.mapNotNull { it.toIncidentDto() }
