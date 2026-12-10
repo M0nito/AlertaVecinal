@@ -1,0 +1,99 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    match /incidents/{incidentId} {
+
+      // ---------- Validaciones ----------
+      function isValidCategory(category) {
+        return category in ['BACHE', 'ALUMBRADO', 'BASURA', 'FUGA_DE_AGUA', 'SEGURIDAD', 'OTRO'];
+      }
+
+      function isValidIncidentData(data) {
+        return data.keys().hasOnly([
+            'title', 'description', 'category', 'status', 'latitude', 'longitude',
+            'geohash', 'photoUrl', 'authorId', 'authorName', 'confirmations',
+            'createdAt', 'updatedAt'])
+          && data.title is string && data.title.size() >= 5 && data.title.size() <= 80
+          && data.description is string && data.description.size() >= 10 && data.description.size() <= 500
+          && isValidCategory(data.category)
+          && data.status in ['PENDIENTE', 'EN_REVISION', 'RESUELTO']
+          && data.latitude is number && data.latitude >= -90 && data.latitude <= 90
+          && data.longitude is number && data.longitude >= -180 && data.longitude <= 180
+          && data.geohash is string
+          && data.photoUrl is string
+          && data.authorName is string
+          && data.confirmations is int && data.confirmations >= 0
+          && data.createdAt is int && data.updatedAt is int;
+      }
+
+      function isValidTransition(from, to) {
+        return (from == 'PENDIENTE' && to == 'EN_REVISION')
+            || (from == 'EN_REVISION' && to == 'RESUELTO');
+      }
+
+      function voteDoc() {
+        return /databases/$(database)/documents/incidents/$(incidentId)/confirmations/$(request.auth.uid);
+      }
+
+      // El autor puede re-guardar su reporte o avanzar su estado un paso
+      function isAuthorUpdate() {
+        let before = resource.data;
+        let after = request.resource.data;
+        return request.auth.uid == before.authorId
+          && after.authorId == before.authorId
+          && after.confirmations == before.confirmations
+          && after.createdAt == before.createdAt
+          && isValidIncidentData(after)
+          && (after.status == before.status || isValidTransition(before.status, after.status));
+      }
+
+      // Otro ciudadano vota: solo +1, una vez, junto con su documento de voto
+      function isVoteUpdate() {
+        return request.auth.uid != resource.data.authorId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['confirmations', 'updatedAt'])
+          && request.resource.data.confirmations == resource.data.confirmations + 1
+          && !exists(voteDoc())
+          && existsAfter(voteDoc());
+      }
+
+      // ---------- Reglas ----------
+      allow read: if isSignedIn();
+
+      allow create: if isSignedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.status == 'PENDIENTE'
+        && request.resource.data.confirmations == 0
+        && isValidIncidentData(request.resource.data);
+
+      allow update: if isSignedIn() && (isAuthorUpdate() || isVoteUpdate());
+
+      allow delete: if false;
+
+      // ---------- Votos (un documento por usuario) ----------
+      match /confirmations/{userId} {
+        allow read: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn()
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['userId', 'createdAt'])
+          && request.resource.data.userId == userId
+          && get(/databases/$(database)/documents/incidents/$(incidentId)).data.authorId != userId
+          && getAfter(/databases/$(database)/documents/incidents/$(incidentId)).data.confirmations
+             == get(/databases/$(database)/documents/incidents/$(incidentId)).data.confirmations + 1;
+
+        allow update, delete: if false;
+      }
+    }
+
+    // Cualquier otra colección: prohibido
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
