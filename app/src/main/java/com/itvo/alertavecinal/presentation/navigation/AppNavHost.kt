@@ -9,10 +9,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.itvo.alertavecinal.presentation.auth.AuthScreen
-import com.itvo.alertavecinal.presentation.components.PlaceholderScreen
+import com.itvo.alertavecinal.presentation.detail.DetailScreen
 import com.itvo.alertavecinal.presentation.map.MapScreen
-import com.itvo.alertavecinal.presentation.settings.SettingsScreen
 import com.itvo.alertavecinal.presentation.newreport.NewReportScreen
+import com.itvo.alertavecinal.presentation.settings.SettingsScreen
 
 /**
  * Grafo de navegación. Si la sesión cambia (inicio o cierre),
@@ -49,11 +49,7 @@ fun AppNavHost(
             )
         }
         composable<DetailRoute> {
-            PlaceholderScreen(
-                title = "Detalle del reporte",
-                actionLabel = "Regresar",
-                onAction = { navController.popBackStack() }
-            )
+            DetailScreen(onBack = { navController.popBackStack() })
         }
         composable<SettingsRoute> {
             SettingsScreen(onBack = { navController.popBackStack() })
