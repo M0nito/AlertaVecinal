@@ -29,7 +29,7 @@ supabase = "3.1.4"
 ktor = "3.1.2"
 
 # --- Mapas y ubicación ---
-mapsCompose = "6.2.1"
+osmdroid = "6.1.20"
 playServicesLocation = "21.3.0"
 secretsPlugin = "2.0.1"
 
@@ -93,7 +93,7 @@ supabase-storage = { group = "io.github.jan-tennert.supabase", name = "storage-k
 ktor-client-android = { group = "io.ktor", name = "ktor-client-android", version.ref = "ktor" }
 
 # Mapas y ubicación
-maps-compose = { group = "com.google.maps.android", name = "maps-compose", version.ref = "mapsCompose" }
+osmdroid-android = { group = "org.osmdroid", name = "osmdroid-android", version.ref = "osmdroid" }
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 
 # Corrutinas / serialización / imágenes

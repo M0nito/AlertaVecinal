@@ -34,10 +34,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Clave de Google Maps (viene de local.properties por el plugin secrets) -->
-        <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="${MAPS_API_KEY}" />
+
 
         <!-- Permite compartir con la app de cámara el archivo donde guardará la foto -->
         <provider

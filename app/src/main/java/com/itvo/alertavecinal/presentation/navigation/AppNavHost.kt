@@ -10,7 +10,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.itvo.alertavecinal.presentation.auth.AuthScreen
 import com.itvo.alertavecinal.presentation.components.PlaceholderScreen
+import com.itvo.alertavecinal.presentation.map.MapScreen
 import com.itvo.alertavecinal.presentation.settings.SettingsScreen
+import com.itvo.alertavecinal.presentation.newreport.NewReportScreen
 
 /**
  * Grafo de navegación. Si la sesión cambia (inicio o cierre),
@@ -34,10 +36,23 @@ fun AppNavHost(
             AuthScreen()
         }
         composable<MapRoute> {
+            MapScreen(
+                onOpenSettings = { navController.navigate(SettingsRoute) },
+                onNewReport = { navController.navigate(NewReportRoute) },
+                onOpenDetail = { id -> navController.navigate(DetailRoute(id)) }
+            )
+        }
+        composable<NewReportRoute> {
+            NewReportScreen(
+                onBack = { navController.popBackStack() },
+                onCreated = { navController.popBackStack() }
+            )
+        }
+        composable<DetailRoute> {
             PlaceholderScreen(
-                title = "Mapa",
-                actionLabel = "Abrir ajustes",
-                onAction = { navController.navigate(SettingsRoute) }
+                title = "Detalle del reporte",
+                actionLabel = "Regresar",
+                onAction = { navController.popBackStack() }
             )
         }
         composable<SettingsRoute> {

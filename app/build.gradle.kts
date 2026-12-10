@@ -123,7 +123,7 @@ dependencies {
     implementation(libs.ktor.client.android)
 
     // --- Mapas y ubicación ---
-    implementation(libs.maps.compose)
+    implementation(libs.osmdroid.android)
     implementation(libs.play.services.location)
 
     // --- Corrutinas, serialización, imágenes ---
